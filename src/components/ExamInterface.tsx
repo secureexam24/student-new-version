@@ -47,21 +47,8 @@ const ExamInterface: React.FC<ExamInterfaceProps> = ({ exam, student, onComplete
   const [submissionId, setSubmissionId] = useState<string | null>(null);
   const { toast } = useToast();
 
-  // Enhanced security with auto-submit on violation
-  const handleSecurityViolation = useCallback(() => {
-    toast({
-      title: "Security Violation Detected",
-      description: "Your exam has been automatically submitted due to policy violations.",
-      variant: "destructive"
-    });
-    submitExam(true);
-  }, [toast]);
-
-  // Initialize exam security
-  useExamSecurity({
-    onViolation: handleSecurityViolation,
-    isActive: isExamActive
-  });
+  // Create a ref to store the submitExam function
+  const submitExamRef = useRef<((autoSubmit?: boolean) => Promise<void>) | null>(null);
 
   // Fetch questions from database
   useEffect(() => {
@@ -416,6 +403,33 @@ const ExamInterface: React.FC<ExamInterfaceProps> = ({ exam, student, onComplete
     }
   };
 
+  // Store submitExam function in ref for security violation handler
+  useEffect(() => {
+    submitExamRef.current = submitExam;
+  }, [submitExam]);
+
+  // Enhanced security with auto-submit on violation
+  const handleSecurityViolation = useCallback(() => {
+    console.log('Security violation detected, attempting auto-submit...');
+    toast({
+      title: "Security Violation Detected",
+      description: "Your exam has been automatically submitted due to policy violations.",
+      variant: "destructive"
+    });
+    
+    if (submitExamRef.current) {
+      submitExamRef.current(true);
+    } else {
+      console.error('submitExam function not available for auto-submit');
+    }
+  }, [toast]);
+
+  // Initialize exam security
+  useExamSecurity({
+    onViolation: handleSecurityViolation,
+    isActive: isExamActive
+  });
+
   const getQuestionStatus = (questionId: string): Answer['status'] => {
     return answers.get(questionId)?.status || 'not-answered';
   };
@@ -623,6 +637,23 @@ const ExamInterface: React.FC<ExamInterfaceProps> = ({ exam, student, onComplete
                 <p>• Developer tools detected</p>
                 <p className="font-semibold mt-2">Any violation = Auto-submit</p>
               </div>
+              
+              {/* Test buttons for development - remove in production */}
+              {process.env.NODE_ENV === 'development' && (
+                <div className="mt-4 space-y-2">
+                  <Button
+                    onClick={() => handleSecurityViolation()}
+                    size="sm"
+                    variant="outline"
+                    className="w-full text-xs"
+                  >
+                    Test Auto-Submit
+                  </Button>
+                  <p className="text-xs text-gray-500">
+                    Dev: Test security violation
+                  </p>
+                </div>
+              )}
             </CardContent>
           </Card>
         </div>

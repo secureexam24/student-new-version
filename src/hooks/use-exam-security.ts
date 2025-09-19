@@ -15,6 +15,8 @@ export const useExamSecurity = ({ onViolation, isActive }: UseExamSecurityProps)
   const handleKeyDown = useCallback((event: KeyboardEvent) => {
     if (!isActive) return;
 
+    console.log(`Key pressed: ${event.key}, Ctrl: ${event.ctrlKey}, Alt: ${event.altKey}, Meta: ${event.metaKey}`);
+
     // Allow only specific keys for exam navigation
     const allowedKeys = [
       'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
@@ -26,6 +28,7 @@ export const useExamSecurity = ({ onViolation, isActive }: UseExamSecurityProps)
 
     // Block all Ctrl/Cmd combinations
     if (event.ctrlKey || event.metaKey || event.altKey) {
+      console.log('Ctrl/Alt/Meta key combination detected');
       event.preventDefault();
       event.stopPropagation();
       handleViolation('Keyboard shortcut detected');
@@ -66,6 +69,7 @@ export const useExamSecurity = ({ onViolation, isActive }: UseExamSecurityProps)
   // Disable right-click context menu
   const handleContextMenu = useCallback((event: MouseEvent) => {
     if (!isActive) return;
+    console.log('Right-click detected');
     event.preventDefault();
     event.stopPropagation();
     handleViolation('Right-click menu detected');
@@ -91,6 +95,7 @@ export const useExamSecurity = ({ onViolation, isActive }: UseExamSecurityProps)
   const handleVisibilityChange = useCallback(() => {
     if (!isActive) return;
     
+    console.log(`Visibility changed: hidden=${document.hidden}`);
     if (document.hidden) {
       handleViolation('Tab switch detected');
     }
@@ -99,6 +104,7 @@ export const useExamSecurity = ({ onViolation, isActive }: UseExamSecurityProps)
   // Window focus/blur detection
   const handleWindowBlur = useCallback(() => {
     if (!isActive) return;
+    console.log('Window blur detected');
     handleViolation('Window focus lost');
   }, [isActive]);
 
@@ -117,6 +123,7 @@ export const useExamSecurity = ({ onViolation, isActive }: UseExamSecurityProps)
 
   // Handle violations with progressive warnings
   const handleViolation = useCallback((violationType: string) => {
+    console.log(`Security violation detected: ${violationType}, count: ${violationCount.current + 1}`);
     violationCount.current += 1;
     
     // Clear any existing warning timeout
@@ -125,12 +132,14 @@ export const useExamSecurity = ({ onViolation, isActive }: UseExamSecurityProps)
     }
 
     if (violationCount.current === 1) {
+      console.log('First violation - showing warning');
       toast({
         title: "Security Warning",
         description: `${violationType}. This is your first warning. Any further violations will auto-submit your exam.`,
         variant: "destructive"
       });
     } else if (violationCount.current === 2) {
+      console.log('Second violation - showing final warning');
       toast({
         title: "Final Warning",
         description: `${violationType}. This is your final warning. One more violation will auto-submit your exam.`,
@@ -138,6 +147,7 @@ export const useExamSecurity = ({ onViolation, isActive }: UseExamSecurityProps)
       });
     } else {
       // Third violation - auto-submit
+      console.log('Third violation - triggering auto-submit');
       toast({
         title: "Exam Auto-Submitted",
         description: `Multiple security violations detected. Your exam has been automatically submitted.`,
