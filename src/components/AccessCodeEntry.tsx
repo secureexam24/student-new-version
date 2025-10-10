@@ -152,7 +152,7 @@ const AccessCodeEntry: React.FC<AccessCodeEntryProps> = ({ onSuccess }) => {
                   value={accessCode}
                   onChange={(e) => setAccessCode(e.target.value.toUpperCase())}
                   className="text-center text-lg font-mono tracking-wider"
-                  maxLength={10}
+                  maxLength={15}
                 />
               </div>
               
