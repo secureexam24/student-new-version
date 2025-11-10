@@ -7,6 +7,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useExamSecurity } from '@/hooks/use-exam-security';
 import { supabase } from '@/integrations/supabase/client';
 import type { Exam, Student } from '@/pages/Index';
+import MathRenderer from '@/components/MathRenderer';
 
 interface Question {
   id: string;
@@ -501,9 +502,9 @@ const ExamInterface: React.FC<ExamInterfaceProps> = ({ exam, student, onComplete
 
                 {/* Question Text */}
                 <div className="bg-gray-50 p-4 rounded-lg">
-                  <p className="text-gray-900 text-lg leading-relaxed">
-                    {currentQuestion.questionText}
-                  </p>
+                  <div className="text-gray-900 text-lg leading-relaxed">
+                    <MathRenderer content={currentQuestion.questionText} />
+                  </div>
                 </div>
 
                 {/* Options */}
@@ -531,7 +532,9 @@ const ExamInterface: React.FC<ExamInterfaceProps> = ({ exam, student, onComplete
                             {isSelected && <CheckCircle className="h-4 w-4 text-white" />}
                           </div>
                           <span className="font-medium text-gray-700">{option}.</span>
-                          <span className="text-gray-900">{optionText}</span>
+                          <span className="text-gray-900">
+                            <MathRenderer content={optionText} />
+                          </span>
                         </div>
                       </div>
                     );
